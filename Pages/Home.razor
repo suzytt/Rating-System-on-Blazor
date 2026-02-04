@@ -1,0 +1,26 @@
+﻿@page "/"
+@inject RatingAppBlazor.Services.RatingService RatingService
+@using RatingAppBlazor.Components
+@using RatingAppBlazor.Models
+
+<h3>Система голосования</h3>
+
+<div class="rating-container">
+  @foreach (var item in RatingService.Items)
+{
+    <div class="rating-item">
+        <img src="@item.ImageUrl" alt="@item.Name" />
+        <h4>@item.Name</h4>
+        <p>Средний рейтинг: @(item.AverageRating.ToString("F1"))</p>
+
+        <StarRating 
+            @key="item.Id"
+            Item="item" 
+            OnVote="@(async vote =>
+            {
+                RatingService.Vote(item.Id, vote.rating, vote.review);
+                StateHasChanged();
+            })" />
+    </div>
+}
+</div>

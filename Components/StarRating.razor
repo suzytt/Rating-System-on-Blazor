@@ -1,0 +1,98 @@
+﻿@using RatingAppBlazor.Models
+
+<div class="star-rating">
+    <div class="stars-row">
+        @for (int i = 1; i <= 5; i++)
+        {
+            var starNumber = i;
+
+            <span
+                style="color:@GetStarColor(starNumber); cursor:pointer; font-size:28px;"
+                @onclick="() => SelectTempRating(starNumber)"
+                @onmouseover="() => SetHover(starNumber)"
+                @onmouseout="ClearHover">
+                ★
+            </span>
+        }
+    </div>
+
+    <textarea
+        maxlength="200"
+        placeholder="Оставьте отзыв (до 200 символов, по желанию)"
+        @bind="review"
+        @onfocus="ClearReview">
+    </textarea>
+
+    <button @onclick="SubmitVote" disabled="@(tempSelectedRating == 0)">
+        Голосовать
+    </button>
+</div>
+
+@code {
+    [Parameter] public RatingItem Item { get; set; } = default!;
+    [Parameter] public EventCallback<(int rating, string review)> OnVote { get; set; }
+
+
+    private int hoverRating = 0;        
+    private int tempSelectedRating = 0; 
+    private string review = "";         
+    private bool justVoted = false;     
+
+    
+    private void SelectTempRating(int rating)
+    {
+        justVoted = false;   
+        tempSelectedRating = rating;
+    }
+
+    private void SetHover(int rating)
+    {
+        hoverRating = rating;
+    }
+
+    private void ClearHover()
+    {
+        hoverRating = 0;
+    }
+
+
+    private void ClearReview()
+    {
+        if (!string.IsNullOrEmpty(review))
+        {
+            review = "";
+        }
+    }
+
+
+    private async Task SubmitVote()
+    {
+        if (tempSelectedRating == 0)
+            return;
+
+        await OnVote.InvokeAsync((tempSelectedRating, review));
+
+
+        tempSelectedRating = 0;
+        hoverRating = 0;
+        justVoted = true;
+    }
+
+    private string GetStarColor(int star)
+    {
+    
+        if (hoverRating > 0)
+            return star <= hoverRating ? "orange" : "gray";
+
+ 
+        if (tempSelectedRating > 0)
+            return star <= tempSelectedRating ? "orange" : "gray";
+
+
+        if (justVoted)
+            return "gray";
+
+
+        return star <= Math.Round(Item.AverageRating) ? "orange" : "gray";
+    }
+}
